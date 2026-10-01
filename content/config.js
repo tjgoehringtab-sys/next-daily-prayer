@@ -24,7 +24,7 @@ window.NEXT_CONFIG = {
   // The public address of this site, ending in a slash.
   // Used to build share links (for example "https://www.example.org/next/").
   // Leave empty to use whatever address the visitor is on.
-  siteUrl: "https://mybedrockchurch.nextdailyprayer.com/",
+  siteUrl: "https://www.mybedrockchurchnextdailyprayer.com/",
 
   // Bedrock Church's main website. Leave empty to hide the link.
   churchUrl: "https://www.mybedrock.church/",
