@@ -180,6 +180,15 @@
   var route = readRoute();
   function today() { return route.preview || realToday(); }
 
+  // In preview, the day arrows move the preview date so reviewers can step
+  // forward and back through the schedule.
+  function stepHash(date) {
+    return route.preview ? "#preview-" + date : hashFor(date);
+  }
+  function stepAttr(date) {
+    return route.preview ? 'data-preview="' + date + '"' : 'data-date="' + date + '"';
+  }
+
   function hashFor(date) {
     if (route.preview) return "#preview-" + route.preview + (date ? "~" + date : "");
     return date ? "#" + date : "";
@@ -221,7 +230,7 @@
     var bits = "";
     if (route.preview) {
       bits += '<p class="banner banner--preview">Preview: showing the site as it will look on <strong>' +
-        esc(formatDate(route.preview, LONG_Y)) + '</strong>. ' +
+        esc(formatDate(route.preview, LONG_Y)) + '</strong>. Use the arrows to step through the days. ' +
         '<a href="' + esc(location.pathname + location.search) + '#" data-nav="exit-preview">Exit preview</a></p>';
     }
     if (notice.text) bits += '<p class="banner" role="status">' + esc(notice.text) + "</p>";
@@ -277,7 +286,7 @@
     var prev = addDays(date, -1), next = addDays(date, 1);
     return {
       prev: START && prev >= START && (MODE === "repeat" || daysBetween(START, prev) < SCHEDULE.length) ? prev : null,
-      next: next <= today() ? next : null
+      next: (route.preview ? (MODE === "repeat" || daysBetween(START, next) < SCHEDULE.length) : next <= today()) ? next : null
     };
   }
 
@@ -289,7 +298,7 @@
       var icon = dir === "prev" ? ARROW_L : ARROW_R;
       var word = dir === "prev" ? "Previous day" : "Next day";
       if (!date) return '<span class="datebar__step" aria-hidden="true" data-off="true">' + icon + "</span>";
-      return '<a class="datebar__step" href="' + hashFor(date) + '" data-date="' + date + '" aria-label="' +
+      return '<a class="datebar__step" href="' + stepHash(date) + '" ' + stepAttr(date) + ' aria-label="' +
         esc(word + ": " + formatDate(date, LONG)) + '">' + icon + "</a>";
     }
     return '<div class="datebar">' +
@@ -305,9 +314,9 @@
     var back = view.date !== today()
       ? '<a class="daynav__today" href="' + (hashFor(null) || "#today") + '" data-nav="today">Go to today’s prayer</a>' : "";
     return '<nav class="daynav" aria-label="Other days">' +
-      (hasPrev ? '<a href="' + hashFor(prev) + '" data-date="' + prev + '"><span aria-hidden="true">‹</span> Previous day</a>' : "<span></span>") +
+      (hasPrev ? '<a href="' + stepHash(prev) + '" ' + stepAttr(prev) + '><span aria-hidden="true">‹</span> Previous day</a>' : "<span></span>") +
       back +
-      (hasNext ? '<a href="' + hashFor(next) + '" data-date="' + next + '">Next day <span aria-hidden="true">›</span></a>' : "<span></span>") +
+      (hasNext ? '<a href="' + stepHash(next) + '" ' + stepAttr(next) + '>Next day <span aria-hidden="true">›</span></a>' : "<span></span>") +
       "</nav>";
   }
 
@@ -529,12 +538,13 @@
       renderArchive(currentView && currentView.date);
       return;
     }
-    var nav = t.closest && t.closest("a[data-date], a[data-nav]");
+    var nav = t.closest && t.closest("a[data-date], a[data-nav], a[data-preview]");
     if (nav && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) {
       e.preventDefault();
       var kind = nav.getAttribute("data-nav");
       var hash;
-      if (kind === "exit-preview") hash = "";
+      if (nav.hasAttribute("data-preview")) hash = "#preview-" + nav.getAttribute("data-preview");
+      else if (kind === "exit-preview") hash = "";
       else if (kind === "today") hash = hashFor(null);
       else hash = hashFor(nav.getAttribute("data-date"));
       navigate(hash);
