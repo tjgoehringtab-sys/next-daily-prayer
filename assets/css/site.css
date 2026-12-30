@@ -393,6 +393,9 @@ a.datebar__step:hover { border-color: var(--accent-ink); color: var(--accent-ink
 .reasons li { display: grid; gap: .15rem; }
 .reasons strong { font-weight: 600; }
 .reasons span { color: var(--on-dark-2); line-height: 1.6; }
+.pastor { margin: 0; display: grid; gap: .6rem; padding-left: 1rem; border-left: 2px solid var(--panel-accent); }
+.pastor blockquote { margin: 0; display: grid; gap: .75rem; font-family: var(--font-display); font-style: italic; font-size: var(--step-1); line-height: 1.45; }
+.pastor figcaption { font-size: .875rem; font-weight: 600; color: var(--on-dark-2); letter-spacing: .04em; }
 .future { font-size: .9375rem; color: var(--on-dark-2); }
 .future strong { color: var(--on-dark); font-weight: 600; }
 
