@@ -12,12 +12,18 @@ window.NEXT_MESSAGES = {
   beforeStart: {
     eyebrow: "Starting soon",
     title: "We begin praying together on {start}.",
-    text: "NEXT is Bedrock Church’s next step of faith toward a permanent home. Everything starts with prayer. Come back here each day for a short Scripture, reflection, and prayer."
+    text: "From January 1 through February 14, we’re setting aside a few minutes each day to read Scripture, pray, and take a practical step of faith. Come back here each day for that day’s reading."
   },
   afterEnd: {
     eyebrow: "Thank you for praying",
     title: "Thank you for praying with us.",
-    text: "Our scheduled daily prayers are complete for now. Keep praying for NEXT, and revisit any day from the list below."
+    text: "The 45-day NEXT devotional is complete. Keep praying for NEXT, and revisit any day from the list below."
+  },
+  // Section headings on each day's page
+  labels: {
+    thought: "Today’s Thought",
+    practice: "Put It Into Practice",
+    prayer: "Pray for Bedrock"
   },
   prayerPointsTitle: "Join us in praying",
   prayerPoints: [

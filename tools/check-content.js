@@ -41,7 +41,7 @@ days.forEach((d, i) => {
   if (d.scripture && d.scripture.placeholder) fail(at + ": Scripture is still a draft placeholder");
   if (!d.reflection || !d.reflection.length) fail(at + ": missing reflection");
   if (!d.prayer) fail(at + ": missing prayer");
-  if (!d.prompt) fail(at + ": missing prompt");
+  if (!d.practice && !d.prompt) fail(at + ": missing practice");
   const t = d.scripture ? d.scripture.text : "";
   const quotes = (t.match(/“/g) || []).length - (t.match(/”/g) || []).length;
   if (quotes !== 0) fail(at + ": unbalanced quotation marks in Scripture");
@@ -66,7 +66,7 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8")
 const scriptureWords = days.reduce((n, d) => n + words(d.scripture.text), 0) +
   words("Enlarge the place of your tent, stretch your tent curtains wide, do not hold back; lengthen your cords, strengthen your stakes.");
 const originalWords = days.reduce((n, d) =>
-  n + words(d.theme) + d.reflection.reduce((a, p) => a + words(p), 0) + words(d.prayer) + words(d.prompt), 0) +
+  n + words(d.theme) + d.reflection.reduce((a, p) => a + words(p), 0) + words(d.prayer) + words(d.practice || d.prompt), 0) +
   words(JSON.stringify(msgs)) + words(html);
 const total = scriptureWords + originalWords;
 const share = (100 * scriptureWords / total);
@@ -78,7 +78,7 @@ if (verses > 500) fail("More than 500 NIV verses");
 if (share >= 25) fail("Scripture is 25% or more of the site's text");
 
 // Reading time per day
-const perDay = days.map((d) => words(d.scripture.text) + d.reflection.reduce((a, p) => a + words(p), 0) + words(d.prayer) + words(d.prompt));
+const perDay = days.map((d) => words(d.scripture.text) + d.reflection.reduce((a, p) => a + words(p), 0) + words(d.prayer) + words(d.practice || d.prompt));
 console.log("\nWords per day: " + Math.min(...perDay) + "–" + Math.max(...perDay) +
   " (about " + (Math.min(...perDay) / 200).toFixed(1) + "–" + (Math.max(...perDay) / 180).toFixed(1) + " minutes)");
 

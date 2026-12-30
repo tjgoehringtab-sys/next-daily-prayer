@@ -73,7 +73,7 @@ with sync_playwright() as p:
 
     # 1. Today's devotional by date (Eastern Time)
     ctx, pg = open_page(b, "2026-10-01T09:00:00-04:00")
-    check("Day 1 shows on the start date", theme(pg) == "Making Room", theme(pg))
+    check("Day 1 shows on the start date", theme(pg) == "Begin with God", theme(pg))
     check("Shows today's date", "Thursday, October 1" in pg.inner_text(".sheet__date"))
     check("Scripture labelled NIV", "NIV" in pg.inner_text(".ref"))
     check("Scripture, Reflection, Prayer, Carry-this labels present",
@@ -88,8 +88,8 @@ with sync_playwright() as p:
     pg.clock.run_for(45_000)
     pg.wait_for_timeout(100)
     after = theme(pg)
-    check("Before midnight ET shows Day 5", before == "Unless the Lord Builds", before)
-    check("Page updates itself after midnight ET to Day 6", after == "Provision", after)
+    check("Before midnight ET shows Day 5", before == "Put First Things First", before)
+    check("Page updates itself after midnight ET to Day 6", after == "Make Room at the Table", after)
     ctx.close()
 
     # 3. Returning to a tab left open overnight
@@ -97,15 +97,15 @@ with sync_playwright() as p:
     pg.clock.set_fixed_time(t("2026-10-07T07:30:00-04:00"))
     pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     pg.wait_for_timeout(100)
-    check("Returning two days later shows Day 7", theme(pg) == "Living Stones", theme(pg))
+    check("Returning two days later shows Day 7", theme(pg) == "Teach Us Your Ways", theme(pg))
     ctx.close()
 
     # 4. Same devotional for everyone on the same Eastern date
     ctx, pg = open_page(b, "2026-10-05T22:30:00-07:00", tz="America/Los_Angeles")
-    check("LA visitor at 10:30pm PT (1:30am ET) sees Day 6", theme(pg) == "Provision", theme(pg))
+    check("LA visitor at 10:30pm PT (1:30am ET) sees Day 6", theme(pg) == "Make Room at the Table", theme(pg))
     ctx.close()
     ctx, pg = open_page(b, "2026-10-06T09:00:00+09:00", tz="Asia/Tokyo")
-    check("Tokyo visitor at 9am Oct 6 (8pm ET Oct 5) sees Day 5", theme(pg) == "Unless the Lord Builds", theme(pg))
+    check("Tokyo visitor at 9am Oct 6 (8pm ET Oct 5) sees Day 5", theme(pg) == "Put First Things First", theme(pg))
     ctx.close()
 
     # 5. Before the campaign, after the schedule
@@ -116,47 +116,47 @@ with sync_playwright() as p:
     check("Before start: no undefined text", no_undefined(pg))
     check("Before start: archive hidden", pg.locator("#archive").is_hidden())
     ctx.close()
-    ctx, pg = open_page(b, "2026-10-31T10:00:00-04:00")
-    check("Day 31 repeats from Day 1 (repeat mode)", theme(pg) == "Making Room", theme(pg))
+    ctx, pg = open_page(b, "2026-11-15T10:00:00-05:00", config=lambda s: s.replace('afterLastDay: "rest"', 'afterLastDay: "repeat"'))
+    check("Day 46 repeats from Day 1 (repeat mode)", theme(pg) == "Begin with God", theme(pg))
     ctx.close()
-    rest = lambda s: s.replace('afterLastDay: "repeat"', 'afterLastDay: "rest"')
-    ctx, pg = open_page(b, "2026-11-04T10:00:00-04:00", config=rest)
+    rest = lambda s: s
+    ctx, pg = open_page(b, "2026-11-20T10:00:00-05:00", config=rest)
     check("Rest mode after last day: thank-you message", "Thank you for praying with us." in pg.inner_text("#today-card"))
-    check("Rest mode: archive lists all 30 days when expanded",
-          (pg.click("#archive-more") or True) and pg.locator("#archive-list li").count() == 30,
+    check("Rest mode: archive lists all 45 days when expanded",
+          (pg.click("#archive-more") or True) and pg.locator("#archive-list li").count() == 45,
           str(pg.locator("#archive-list li").count()))
     check("Rest mode: no undefined text", no_undefined(pg))
     ctx.close()
 
     # 6. Permanent links
     ctx, pg = open_page(b, "2026-10-10T10:00:00-04:00", "#2026-10-03")
-    check("#2026-10-03 opens Day 3", theme(pg) == "Unity", theme(pg))
+    check("#2026-10-03 opens Day 3", theme(pg) == "We Belong to One Another", theme(pg))
     check("Past day labelled Past prayer", "PAST PRAYER" in pg.inner_text(".datebar").upper())
     check("Past day offers a way back to today", pg.locator(".to-today").count() == 1)
     pg.click(".to-today")
     pg.wait_for_timeout(200)
-    check("'Today’s prayer' link returns to Day 10", theme(pg) == "Patience", theme(pg))
+    check("'Today’s prayer' link returns to Day 10", theme(pg) == "Ordinary Things Matter", theme(pg))
     pg.go_back(); pg.wait_for_timeout(200)
-    check("Browser Back returns to Day 3", theme(pg) == "Unity", theme(pg))
+    check("Browser Back returns to Day 3", theme(pg) == "We Belong to One Another", theme(pg))
     ctx.close()
     ctx, pg = open_page(b, "2026-10-10T10:00:00-04:00", "?date=2026-10-04")
-    check("?date= link opens Day 4", theme(pg) == "Wisdom", theme(pg))
+    check("?date= link opens Day 4", theme(pg) == "See the People Around You", theme(pg))
     check("?date= link rewritten to #2026-10-04", pg.url.endswith("#2026-10-04"), pg.url)
     ctx.close()
     ctx, pg = open_page(b, "2026-10-10T10:00:00-04:00", "#2026-10-20")
-    check("Future date doesn't open early; shows today", theme(pg) == "Patience" and "opens that day" in pg.inner_text("#today-card"))
+    check("Future date doesn't open early; shows today", theme(pg) == "Ordinary Things Matter" and "opens that day" in pg.inner_text("#today-card"))
     ctx.close()
     ctx, pg = open_page(b, "2026-10-10T10:00:00-04:00", "#2026-02-30")
-    check("Invalid date shows today with a note", theme(pg) == "Patience" and "doesn’t match a date" in pg.inner_text("#today-card"))
+    check("Invalid date shows today with a note", theme(pg) == "Ordinary Things Matter" and "doesn’t match a date" in pg.inner_text("#today-card"))
     ctx.close()
     ctx, pg = open_page(b, "2026-10-10T10:00:00-04:00", "#2026-09-15")
-    check("Date before start shows today with a note", theme(pg) == "Patience" and "began on" in pg.inner_text("#today-card"))
+    check("Date before start shows today with a note", theme(pg) == "Ordinary Things Matter" and "began on" in pg.inner_text("#today-card"))
     ctx.close()
     ctx, pg = open_page(b, "2026-10-10T10:00:00-04:00", "#about")
-    check("#about anchor still shows today's prayer", theme(pg) == "Patience")
+    check("#about anchor still shows today's prayer", theme(pg) == "Ordinary Things Matter")
     ctx.close()
     ctx, pg = open_page(b, "2026-10-01T10:00:00-04:00", "#preview-2026-10-12")
-    check("Preview link shows Day 12 with banner", theme(pg) == "Thus Far" and pg.locator(".banner--preview").count() == 1)
+    check("Preview link shows Day 12 with banner", theme(pg) == "Keep Showing Up" and pg.locator(".banner--preview").count() == 1)
     ctx.close()
 
     # 7. Archive + previous/next navigation
@@ -166,24 +166,24 @@ with sync_playwright() as p:
     check("Show all lists 9 previous days", pg.locator("#archive-list li").count() == 9)
     pg.click("#archive-list a[data-date='2026-10-02']")
     pg.wait_for_timeout(200)
-    check("Archive link opens Day 2", theme(pg) == "Seeking God’s Direction" and pg.url.endswith("#2026-10-02"), pg.url)
+    check("Archive link opens Day 2", theme(pg) == "Calling in Ordinary Places" and pg.url.endswith("#2026-10-02"), pg.url)
     pg.click(".daynav a:has-text('Next day')")
     pg.wait_for_timeout(200)
-    check("Next day goes to Day 3", theme(pg) == "Unity")
+    check("Next day goes to Day 3", theme(pg) == "We Belong to One Another")
     ctx.close()
 
-    # 8. Real schedule: starts Saturday, October 17
-    ctx, pg = open_page(b, "2026-10-01T09:00:00-04:00", start=None)
-    check("Oct 1 (real config): countdown to Saturday, October 17",
-          "We begin praying together on Saturday, October 17." in pg.inner_text("#today-card"), pg.inner_text("#sheet-title"))
-    check("Oct 1: shows 16 days to go", "16 DAYS TO GO" in pg.inner_text(".eyebrow").upper())
+    # 8. Real schedule: starts Friday, January 1, 2027
+    ctx, pg = open_page(b, "2026-12-29T09:00:00-05:00", start=None)
+    check("Dec 29 (real config): countdown to Friday, January 1",
+          "We begin praying together on Friday, January 1." in pg.inner_text("#today-card"), pg.inner_text("#sheet-title"))
+    check("Dec 29: shows 3 days to go", "3 DAYS TO GO" in pg.inner_text(".eyebrow").upper())
     ctx.close()
-    ctx, pg = open_page(b, "2026-10-16T23:59:40-04:00", start=None)
+    ctx, pg = open_page(b, "2026-12-31T23:59:40-05:00", start=None)
     pg.clock.run_for(40_000); pg.wait_for_timeout(100)
-    check("Midnight Oct 17 ET: first devotional appears", theme(pg) == "Making Room", theme(pg))
+    check("Midnight Jan 1 ET: first devotional appears", theme(pg) == "Begin with God", theme(pg))
     ctx.close()
-    ctx, pg = open_page(b, "2026-10-20T09:00:00-04:00", start=None)
-    check("Oct 20 (real config): fourth devotional", theme(pg) == "Wisdom", theme(pg))
+    ctx, pg = open_page(b, "2027-01-04T09:00:00-05:00", start=None)
+    check("Jan 4 (real config): fourth devotional", theme(pg) == "See the People Around You", theme(pg))
     check("Main website link", pg.get_attribute("#church-logo", "href") == "https://www.mybedrock.church/"
           and pg.locator(".site-footer a[data-church-link]").is_visible())
     check("App section with both store links", pg.locator("#connect").is_visible()
@@ -206,21 +206,22 @@ with sync_playwright() as p:
     check("Today: next arrow is off", pg.locator(".datebar__step[data-off]").count() == 1
           and pg.locator("a.datebar__step").count() == 1)
     pg.click("a.datebar__step[aria-label^='Previous day']"); pg.wait_for_timeout(200)
-    check("Back arrow opens yesterday", theme(pg) == "Seeking the Good of Our City" and pg.url.endswith("#2026-10-09"), pg.url)
+    check("Back arrow opens yesterday", theme(pg) == "Different Gifts, Shared Purpose" and pg.url.endswith("#2026-10-09"), pg.url)
     check("From a past day both arrows work", pg.locator("a.datebar__step").count() == 2)
     pg.click("a.datebar__step[aria-label^='Next day']"); pg.wait_for_timeout(200)
-    check("Forward arrow returns to today", theme(pg) == "Patience")
+    check("Forward arrow returns to today", theme(pg) == "Ordinary Things Matter")
     pg.fill("#jump-date", "2026-10-04"); pg.wait_for_timeout(200)
-    check("Go to a date opens that day", theme(pg) == "Wisdom" and pg.url.endswith("#2026-10-04"), pg.url)
+    check("Go to a date opens that day", theme(pg) == "See the People Around You" and pg.url.endswith("#2026-10-04"), pg.url)
     check("Date picker limited to past days", pg.get_attribute("#jump-date", "min") == "2026-10-01"
           and pg.get_attribute("#jump-date", "max") == "2026-10-10")
     ctx.close()
     ctx, pg = open_page(b, "2026-10-01T08:00:00-04:00")
     check("First day: back arrow is off", pg.locator(".datebar__step[data-off]").count() == 2)
     ctx.close()
-    ctx, pg = open_page(b, "2026-10-01T08:00:00-04:00", start=None)
-    pg.fill("#preview-date", "2026-10-24"); pg.wait_for_timeout(200)
-    check("Review panel: preview a date before launch", theme(pg) == "A Cheerful Heart"
+    ctx, pg = open_page(b, "2026-12-29T08:00:00-05:00", start=None,
+                        config=lambda s: s.replace("showDraftNotes: false", "showDraftNotes: true"))
+    pg.fill("#preview-date", "2027-01-08"); pg.wait_for_timeout(200)
+    check("Review panel: preview a date before launch", theme(pg) == "Follow Jesus Today"
           and pg.locator(".banner--preview").count() == 1, theme(pg))
     ctx.close()
 
@@ -234,7 +235,7 @@ with sync_playwright() as p:
     pg.click("#share-btn")
     shared = pg.evaluate("window.__shared")
     check("Native share gets today's permanent link", shared and shared["url"].endswith("#2026-10-10"), json.dumps(shared))
-    check("Share text names the theme", shared and "Patience" in shared["text"])
+    check("Share text names the theme", shared and "Ordinary Things Matter" in shared["text"])
     ctx.close()
     ctx, pg = open_page(b, "2026-10-10T08:00:00-04:00", "#2026-10-03", init=mock_share)
     pg.click("#share-btn")
@@ -254,7 +255,7 @@ with sync_playwright() as p:
     check("Clipboard blocked: shows selectable link field",
           pg.locator("#share-fallback").is_visible() and pg.input_value("#share-link").endswith("#2026-10-10"))
     ctx.close()
-    site = lambda s: s.replace('siteUrl: ""', 'siteUrl: "https://www.example.org/next/"')
+    site = lambda s: re.sub(r'siteUrl: "[^"]*"', 'siteUrl: "https://www.example.org/next/"', s)
     ctx, pg = open_page(b, "2026-10-10T08:00:00-04:00", init=mock_share, config=site)
     pg.click("#share-btn")
     shared = pg.evaluate("window.__shared")
@@ -264,7 +265,7 @@ with sync_playwright() as p:
     # 12. Content problems never produce a blank or broken card
     def broken(s):
         s = re.sub(r"\{\s*day: 2,.*?\n  \},\n", "", s, count=1, flags=re.S)       # remove day 2
-        return s.replace('theme: "Unity"', 'theme: ""')                           # break day 3
+        return s.replace('theme: "We Belong to One Another"', 'theme: ""')                           # break day 3
     ctx, pg = open_page(b, "2026-10-02T08:00:00-04:00", routes={"**/content/devotionals.js": patched(broken)})
     check("Missing day shows a general prayer", theme(pg) == "Praying for NEXT", theme(pg))
     pg.clock.set_fixed_time(t("2026-10-03T08:00:00-04:00"))

@@ -7,7 +7,7 @@ A small, fast website that gives the church one short devotional each day for th
 | File | What it is | Edit it? |
 |---|---|---|
 | `content/config.js` | Start date, website and app links, giving, updates, draft notes | **Yes**: dates and links live here |
-| `content/devotionals.js` | The daily devotionals (30 days) | **Yes**: add or revise days here |
+| `content/devotionals.js` | The 45-day NEXT devotional (Jan 1 – Feb 14, 2027) | **Yes**: add or revise days here |
 | `content/messages.js` | Text shown before the start date and after the last day | Sometimes |
 | `index.html` | Page layout, About NEXT text, footer, share preview tags | Rarely |
 | `assets/css/site.css` | Colors, fonts, spacing | For branding changes |
@@ -21,11 +21,11 @@ A small, fast website that gives the church one short devotional each day for th
 
 You can ask Claude to make any of these. Name the file and the change, for example: "In content/config.js, set the start date to October 4, 2026."
 
-**Change the start date.** The first devotional is set for Saturday, October 17, 2026 (`campaignStartDate: "2026-10-17"` in `content/config.js`). The day changes at midnight Eastern Time for everyone. Before that date, visitors see a "We begin praying together on…" card with prayer points from the booklet.
+**Change the start date.** The first devotional is set for Friday, January 1, 2027 (`campaignStartDate: "2027-01-01"` in `content/config.js`), and the last for Sunday, February 14. The day changes at midnight Eastern Time for everyone. Before the start date, visitors see a "We begin praying together on…" card.
 
-**Add devotionals.** In `content/devotionals.js`, copy the last entry, paste it at the end, and number it 31, 32, and so on. Keep days numbered with no gaps. Don't renumber or reorder days after launch. Then run `node tools/check-content.js`. It flags missing fields, numbering gaps, placeholder Scripture, and the NIV limits.
+**Add devotionals.** In `content/devotionals.js`, copy the last entry, paste it at the end, and number it 46, 47, and so on. Each day has a theme, a Scripture, Today’s Thought (`reflection`), Put It Into Practice (`practice`), and Pray for Bedrock (`prayer`). Keep days numbered with no gaps. Don't renumber or reorder days after launch. Then run `node tools/check-content.js`. It flags missing fields, numbering gaps, placeholder Scripture, and the NIV limits.
 
-**After the last day.** `afterLastDay: "repeat"` starts again with the first devotional, so the page never runs out. `"rest"` shows a thank-you card and the list of past days instead.
+**After the last day.** `afterLastDay: "rest"` (the current setting) shows a thank-you card and the list of all 45 days after February 14. `"repeat"` starts again with the first devotional instead.
 
 **Turn on giving.** In `content/config.js`, set `giving.show: true` and paste the real link into `giving.url`. The button appears below the About section, so prayer stays first.
 
@@ -66,7 +66,7 @@ Fonts: the booklet uses Ivy Presto Display, a paid Adobe font, with Poppins. The
 
 Biblica's NIV policy allows quoting up to 500 verses without written permission. The quoted verses must not make up a complete book of the Bible or 25% or more of the total text of the work. The full copyright notice is in the site footer, and "NIV" follows every quotation.
 
-This site quotes 44 verses, which is about 16.5% of its text. `tools/check-content.js` recalculates both numbers after edits. Every passage was checked word for word against two licensed NIV sources (bible.com/YouVersion and biblia.com) on Oct 1, 2026. Where a speech opens or closes outside the quoted verses, the unmatched quotation mark is left off. If you ever need wording you can't verify, add `placeholder: true` to that day's `scripture`. The site will label it as a draft, not NIV text.
+This site quotes 46 verses, which is about 7% of its text. `tools/check-content.js` recalculates both numbers after edits. Every passage was checked word for word against two licensed NIV sources (bible.com/YouVersion and biblia.com) on Dec 29, 2026. Where a speech opens or closes outside the quoted verses, the unmatched quotation mark is left off. If you ever need wording you can't verify, add `placeholder: true` to that day's `scripture`. The site will label it as a draft, not NIV text.
 
 The booklet's Isaiah 54:2 ("Enlarge the site of your tent… drive your stakes deep") is not NIV wording. It's close to the CSB, which reads "drive your pegs deep." The site uses the NIV wording.
 

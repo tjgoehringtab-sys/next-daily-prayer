@@ -11,7 +11,7 @@ window.NEXT_CONFIG = {
 
   // The first devotional appears on this date (Eastern Time).
   // Before this date, visitors see a "We begin praying together on…" card.
-  campaignStartDate: "2026-10-17",
+  campaignStartDate: "2027-01-01",
 
   // The day changes at midnight in this time zone. Leave as is.
   timeZone: "America/New_York",
@@ -19,7 +19,7 @@ window.NEXT_CONFIG = {
   // What happens after the last scheduled day:
   //   "repeat" — start again with the first devotional (the page never runs out)
   //   "rest"   — show a thank-you message and the list of previous prayers
-  afterLastDay: "repeat",
+  afterLastDay: "rest",
 
   // The public address of this site, ending in a slash.
   // Used to build share links (for example "https://www.example.org/next/").

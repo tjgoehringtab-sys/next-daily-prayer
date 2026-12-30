@@ -91,16 +91,19 @@
       if (!d.scripture || !str(d.scripture.reference) || !str(d.scripture.text)) missing.push("scripture");
       if (!refl.length) missing.push("reflection");
       if (!str(d.prayer)) missing.push("prayer");
-      if (!str(d.prompt)) missing.push("prompt");
+      var practice = str(d.practice) ? d.practice : d.prompt;
+      if (!str(practice)) missing.push("practice");
       if (missing.length) {
         console.warn("[NEXT] Day " + d.day + " is missing: " + missing.join(", ") + ". A general prayer is shown instead.");
         return;
       }
       if (byDay[d.day]) console.warn("[NEXT] Day " + d.day + " appears more than once. Using the first one.");
       else byDay[d.day] = {
-        day: d.day, theme: d.theme.trim(), reflection: refl, prayer: d.prayer, prompt: d.prompt,
+        day: d.day, theme: d.theme.trim(), series: str(d.series) ? d.series.trim() : "",
+        reflection: refl, prayer: d.prayer, practice: practice,
         scripture: {
           reference: d.scripture.reference, text: d.scripture.text,
+          reading: str(d.scripture.reading) ? d.scripture.reading : "",
           translation: d.scripture.translation || "NIV", placeholder: !!d.scripture.placeholder
         }
       };
@@ -124,7 +127,7 @@
       },
       reflection: ["Everything starts with prayer. Take a few quiet minutes today to ask God to show you what he is doing through NEXT and how he wants you to be part of it."],
       prayer: "Father, thank you for your faithfulness to Bedrock Church. Lead us forward together with faith, unity, and expectation. Prepare our hearts, guide our leaders, and use this next step to bring people to you and you to people. In Jesus’ name, amen.",
-      prompt: "Pray for one person who could be reached through what God is doing at Bedrock."
+      practice: "Pray for one person who could be reached through what God is doing at Bedrock."
     };
   }
 
@@ -225,6 +228,15 @@
     return bits;
   }
 
+  var LABELS = Object.assign({
+    thought: "Today’s Thought", practice: "Put It Into Practice", prayer: "Pray for Bedrock"
+  }, MSG.labels || {});
+
+  // Link to the passage on BibleGateway (NIV) so readers can see the context.
+  function passageUrl(ref) {
+    return "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(ref.replace(/–/g, "-")) + "&version=NIV";
+  }
+
   function scriptureHtml(s, labelId) {
     var placeholder = s.placeholder
       ? '<p class="placeholder-tag">Draft placeholder — not NIV text. Replace with approved wording before launch.</p>' : "";
@@ -232,7 +244,10 @@
     return '<section class="block block--scripture" aria-labelledby="' + labelId + '">' +
       '<h3 class="label" id="' + labelId + '">Scripture</h3>' + placeholder +
       '<blockquote class="scripture"><p>' + rich(s.text) + "</p></blockquote>" +
-      '<p class="ref"><cite>' + esc(s.reference) + "</cite>" + tr + "</p></section>";
+      '<p class="ref"><cite>' + esc(s.reference) + "</cite>" + tr +
+      (s.placeholder ? "" : '<a class="ref__read" href="' + esc(passageUrl(s.reading || s.reference)) + '" target="_blank" rel="noopener">' +
+        "Read " + esc(s.reading || s.reference) + ' <span aria-hidden="true">›</span><span class="visually-hidden"> (opens BibleGateway)</span></a>') +
+      "</p></section>";
   }
 
   function prayerPointsHtml() {
@@ -303,16 +318,17 @@
       '<header class="sheet__head">' +
       (viewingToday ? "" : '<a class="to-today" href="' + (hashFor(null) || "#today") + '" data-nav="today"><span aria-hidden="true">‹</span> Back to today’s prayer</a>') +
       dateBarHtml(view) +
+      (d.series ? '<p class="series">' + esc(d.series) + "</p>" : "") +
       '<h2 class="theme" id="sheet-title" tabindex="-1">' + esc(d.theme) + "</h2></header>" +
       scriptureHtml(d.scripture, "lbl-scripture") +
       '<section class="block block--reflection" aria-labelledby="lbl-reflection">' +
-      '<h3 class="label" id="lbl-reflection">Reflection</h3>' +
+      '<h3 class="label" id="lbl-reflection">' + esc(LABELS.thought) + "</h3>" +
       d.reflection.map(function (p) { return "<p>" + rich(p) + "</p>"; }).join("") + "</section>" +
-      '<section class="block block--prayer" aria-labelledby="lbl-prayer">' +
-      '<h3 class="label" id="lbl-prayer">Prayer</h3><p>' + rich(d.prayer) + "</p></section>" +
       '<section class="block block--prompt" aria-labelledby="lbl-prompt">' +
-      '<h3 class="label" id="lbl-prompt">' + CHEVRONS + "Carry this today</h3>" +
-      '<p class="prompt">' + rich(d.prompt) + "</p></section>" +
+      '<h3 class="label" id="lbl-prompt">' + CHEVRONS + esc(LABELS.practice) + "</h3>" +
+      '<p class="prompt">' + rich(d.practice) + "</p></section>" +
+      '<section class="block block--prayer" aria-labelledby="lbl-prayer">' +
+      '<h3 class="label" id="lbl-prayer">' + esc(LABELS.prayer) + "</h3><p>" + rich(d.prayer) + "</p></section>" +
       actionsHtml(view) + dayNavHtml(view);
     return html;
   }
